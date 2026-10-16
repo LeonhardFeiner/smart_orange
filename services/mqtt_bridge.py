@@ -712,7 +712,10 @@ def main() -> None:
     client.on_disconnect = _on_disconnect
     client.on_message = _on_message
 
-    client.connect(MQTT_HOST, MQTT_PORT, keepalive=60)
+    # connect_async + loop_start: keep retrying if the broker isn't up yet
+    # (e.g. after a Pi reboot) instead of crashing on the first attempt.
+    client.reconnect_delay_set(min_delay=1, max_delay=30)
+    client.connect_async(MQTT_HOST, MQTT_PORT, keepalive=60)
     client.loop_start()
 
     try:
