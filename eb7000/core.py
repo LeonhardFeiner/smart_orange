@@ -8,6 +8,7 @@ This is a copy of the implementation originally developed in
 import time
 import socket
 import struct
+import threading
 from typing import Any, List, Optional, Dict
 
 # === Configuration ===
@@ -42,17 +43,27 @@ def _build_modbus_fc4a(unit: int, start_addr: int) -> bytes:
     return struct.pack(">HHH", tid, pid, length) + pdu
 
 
+# One request at a time: the poll loop, MQTT command callbacks and the web UI
+# gateway (services/web_ui_gateway.py) all share the controller.
+_modbus_lock = threading.Lock()
+
+
 def _send_modbus(cmd: bytes, host: str = HOST, port: int = PORT, timeout: float = 2.0) -> Optional[bytes]:
-    try:
-        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        s.settimeout(timeout)
-        s.connect((host, port))
-        s.sendall(cmd)
-        resp = s.recv(4096)
-        s.close()
-        return resp
-    except Exception:
-        return None
+    with _modbus_lock:
+        try:
+            with socket.create_connection((host, port), timeout=timeout) as s:
+                s.sendall(cmd)
+                resp = s.recv(4096)
+                # Read the rest if the reply arrives in several segments
+                # (MBAP length field = byte count after the first 6 bytes).
+                while len(resp) >= 6 and len(resp) < 6 + struct.unpack(">H", resp[4:6])[0]:
+                    chunk = s.recv(4096)
+                    if not chunk:
+                        break
+                    resp += chunk
+                return resp
+        except Exception:
+            return None
 
 
 def _parse_fc03_response(resp: bytes) -> Optional[List[int]]:

@@ -33,6 +33,7 @@ from eb7000.core import (
     WP4000_MODE_NAMES,
     build_hk_urlaub_fc4c_hex,
 )
+from services import web_ui_gateway
 
 
 
@@ -65,6 +66,10 @@ if len(SENSOR_PREFIX) > 0 and not SENSOR_PREFIX.endswith(" "):
     SENSOR_PREFIX += " "
 
 POLL_INTERVAL = int(os.getenv("POLL_INTERVAL", "30"))
+
+# HTTP stand-in for the controller's /bin/modbus (see services/web_ui_gateway.py).
+# 0 disables it.
+WEB_UI_GATEWAY_PORT = int(os.getenv("WEB_UI_GATEWAY_PORT", "0"))
 
 # Comma-separated list of object keys to register in Home Assistant.
 # Leave unset (or empty) to auto-detect from the device on startup.
@@ -706,6 +711,9 @@ def main() -> None:
             print("Auto-detection failed — check EB7000 connection. No HA entities will be created.")
     else:
         print(f"Using configured objects: {sorted(ENABLED_OBJECTS)}")
+
+    if WEB_UI_GATEWAY_PORT:
+        web_ui_gateway.start("0.0.0.0", WEB_UI_GATEWAY_PORT, EB7000_HOST, EB7000_PORT)
 
     client = _make_client()
     client.on_connect = _on_connect
