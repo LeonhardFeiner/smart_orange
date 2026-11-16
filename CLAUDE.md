@@ -74,12 +74,14 @@ On startup, the bridge auto-detects installed components by querying Modbus para
 
 | Code | Usage |
 |---|---|
-| FC03 | Read holding registers |
-| FC04 | Read input registers |
-| FC4A | Efficient batch read (preferred; falls back to FC04) |
-| FC06 | Write single register |
-| FC16 | Write multiple registers |
-| FC4C | Extended write |
+| FC03 | Read configuration block (name, curves, setpoints) — **not** live values |
+| FC04 | Same bank as FC03 |
+| FC4A | Live values — the only source for temperatures/mode/demand (per-object snapshot) |
+| FC06 | Write single register — `_std` mode writes are wrong, they hit the name string |
+| FC16 | Write multiple registers — same caveat |
+| FC4C | Mode / Urlaub writes (what the web UI uses; production path) |
+
+Details and evidence: [PROTOCOL.md](PROTOCOL.md).
 
 ### Data Extraction Functions
 
