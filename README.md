@@ -1,8 +1,10 @@
-# smart_orange
+# smart_orange – Orange Energy EB7000 heating controller → Home Assistant
 
-MQTT bridge that connects an **EBM EB7000 heating controller** to Home Assistant via Modbus TCP.
+MQTT bridge that connects the **EB7000 heating controller (EBM) of an Orange Energy heating system** to Home Assistant via Modbus TCP.
 
-It polls the EB7000 every 30 seconds, publishes sensor values to MQTT, and auto-generates Home Assistant discovery configs so all entities appear without any manual HA configuration.
+It polls the EB7000 every 30 seconds, publishes sensor values to MQTT, and auto-generates Home Assistant discovery configs so all entities appear without any manual HA configuration. No cloud, no extra hardware: it talks to the controller directly over your LAN.
+
+> **Deutsch:** Bindet die **Heizungsregelung EB7000 von Orange Energy** über Modbus TCP und MQTT in **Home Assistant** ein. Alle Heizkreise, Frischwasser/Warmwasser, Solar, Speicher und Wärmequelle werden automatisch erkannt und erscheinen ohne Konfiguration als Entitäten in Home Assistant. Betriebsart (Automatik, Party, Frostschutz, Urlaub, Anheben), Urlaubstage, Solltemperaturen und Heizkurve (Steilheit, Parallelverschiebung, Absenkung) lassen sich per MQTT setzen. Läuft als Docker-Container, z. B. auf einem Raspberry Pi, komplett lokal ohne Cloud. Das Modbus-Protokoll des EB7000 ist in [PROTOCOL.md](PROTOCOL.md) dokumentiert.
 
 ## Features
 
